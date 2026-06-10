@@ -1,23 +1,23 @@
 ---
-title: Video Subtitle Tool
+title: Smart Subtitle Studio
 locale: en
 role: Developer
 period: Ongoing
-summary: A tooling project that streamlines the workflow of generating, editing, and exporting video subtitles.
-stack:
-  - TBD
+summary: A subtitle-handling toolkit for video creators, covering the full workflow of generating, editing, and exporting subtitles.
+stack: []
 highlights:
-  - See the GitHub link below for the repository
-  - Detailed tech stack and features coming soon
-featured: false
-order: 5
+  - End-to-end workflow for generating, editing, and exporting video subtitles
+  - See the GitHub repository README for full tech stack and feature details
+featured: true
+order: 1
 repo: https://github.com/ydfq14/video-subtitle-tool
 tags:
   - Tooling
+  - Video
 pubDate: 2025-12-01
 slug: video-subtitle-tool
 ---
 
-A tooling project that streamlines the workflow of generating, editing, and exporting video subtitles. Repository: [ydfq14/video-subtitle-tool](https://github.com/ydfq14/video-subtitle-tool).
+[Smart Subtitle Studio](https://github.com/ydfq14/video-subtitle-tool) is a subtitle-handling toolkit for video creators, covering the **generating, editing, and exporting** workflow end-to-end.
 
-> This project is under active development. Detailed tech stack and features will be added soon. If you're interested in the implementation, please check the README and source on GitHub.
+> See the GitHub repository README and source for the full tech stack and feature list.
