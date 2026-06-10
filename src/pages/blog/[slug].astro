@@ -1,0 +1,94 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { UI } from '../../consts';
+import { getEntriesByLocale, sortPosts } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const all = await getEntriesByLocale('blog', 'zh');
+  return all.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+const locale = 'zh' as const;
+const t = (key: keyof typeof UI.zh) => UI.zh[key];
+
+const allPosts = await getEntriesByLocale('blog', locale);
+const sorted = sortPosts(allPosts);
+const currentIndex = sorted.findIndex((p) => p.id === entry.id);
+const prev = currentIndex < sorted.length - 1 ? sorted[currentIndex + 1] : null;
+const next = currentIndex > 0 ? sorted[currentIndex - 1] : null;
+
+const formatter = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={data.title}
+  description={data.description}
+  ogType="article"
+  publishedTime={data.pubDate}
+  modifiedTime={data.updatedDate}
+  path={`/blog/${entry.data.slug}/`}
+>
+  <article class="container-narrow py-12 motion-safe:animate-fade-up">
+    <a href="/blog/" class="text-sm text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-200">
+      ← {t('blog.title')}
+    </a>
+
+    <header class="mt-6 mb-10">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-neutral-500">
+        <time datetime={data.pubDate.toISOString()}>{formatter.format(data.pubDate)}</time>
+        {data.updatedDate && (
+          <>
+            <span class="text-neutral-300 dark:text-neutral-700">·</span>
+            <span>更新于 {formatter.format(data.updatedDate)}</span>
+          </>
+        )}
+      </div>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight text-balance text-neutral-900 sm:text-4xl dark:text-neutral-50">
+        {data.title}
+      </h1>
+      <p class="mt-4 text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
+        {data.description}
+      </p>
+      {data.tags.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-1.5">
+          {data.tags.map((tag) => <li class="badge">{tag}</li>)}
+        </ul>
+      )}
+    </header>
+
+    <div class="prose-custom">
+      <Content />
+    </div>
+
+    <nav class="mt-12 flex flex-col gap-4 border-t border-neutral-200 pt-8 sm:flex-row sm:justify-between dark:border-neutral-800">
+      {prev ? (
+        <a href={`/blog/${prev.data.slug}/`} class="group flex flex-col text-sm">
+          <span class="text-xs text-neutral-500 dark:text-neutral-500">← 上一篇文章</span>
+          <span class="mt-1 font-medium text-neutral-900 group-hover:text-accent-600 dark:text-neutral-100 dark:group-hover:text-accent-400">
+            {prev.data.title}
+          </span>
+        </a>
+      ) : <span></span>}
+      {next ? (
+        <a href={`/blog/${next.data.slug}/`} class="group flex flex-col text-right text-sm">
+          <span class="text-xs text-neutral-500 dark:text-neutral-500">下一篇文章 →</span>
+          <span class="mt-1 font-medium text-neutral-900 group-hover:text-accent-600 dark:text-neutral-100 dark:group-hover:text-accent-400">
+            {next.data.title}
+          </span>
+        </a>
+      ) : <span></span>}
+    </nav>
+  </article>
+</BaseLayout>

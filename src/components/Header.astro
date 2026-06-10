@@ -1,0 +1,76 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import LangSwitch from './LangSwitch.astro';
+import { SITE, type Locale } from '../consts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const site = SITE[locale];
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-neutral-200/60 bg-white/80 backdrop-blur dark:border-neutral-800/60 dark:bg-neutral-950/80">
+  <div class="container-wide flex h-14 items-center justify-between">
+    <a
+      href={locale === 'zh' ? '/' : '/en/'}
+      class="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-neutral-50"
+    >
+      <span class="inline-block h-2 w-2 rounded-full bg-accent-500"></span>
+      {site.authorShort}
+    </a>
+
+    <nav class="hidden items-center gap-6 md:flex" aria-label="Primary">
+      {site.nav.map((item) => {
+        const isActive = item.href === (locale === 'zh' ? '/' : '/en/')
+          ? currentPath === item.href
+          : currentPath.startsWith(item.href);
+        return (
+          <a
+            href={item.href}
+            class={`nav-link ${isActive ? 'text-neutral-900 dark:text-neutral-50' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <a
+        href="/resume.pdf"
+        class="hidden h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 sm:inline-flex dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
+        download
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="h-4 w-4"
+          aria-hidden="true"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+        </svg>
+        <span>{locale === 'zh' ? '简历' : 'Resume'}</span>
+      </a>
+      <LangSwitch locale={locale} />
+      <ThemeToggle locale={locale} />
+    </div>
+  </div>
+
+  <!-- Mobile nav -->
+  <nav class="container-wide flex gap-4 overflow-x-auto border-t border-neutral-200/60 py-2 md:hidden dark:border-neutral-800/60" aria-label="Primary mobile">
+    {site.nav.map((item) => (
+      <a href={item.href} class="nav-link whitespace-nowrap">
+        {item.label}
+      </a>
+    ))}
+  </nav>
+</header>

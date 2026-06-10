@@ -1,0 +1,37 @@
+---
+interface TimelineItem {
+  title: string;
+  period: string;
+  role?: string;
+  description?: string;
+}
+
+interface Props {
+  items: TimelineItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="relative space-y-6 border-l border-neutral-200 pl-6 dark:border-neutral-800">
+  {items.map((item) => (
+    <li class="relative">
+      <span class="absolute -left-[31px] flex h-3 w-3 items-center justify-center rounded-full border border-accent-500 bg-white dark:bg-neutral-950">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
+      </span>
+      <div class="flex flex-col gap-1">
+        <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50">{item.title}</h3>
+        <p class="text-xs text-neutral-500 dark:text-neutral-500">
+          {item.role && <span class="font-medium text-neutral-700 dark:text-neutral-300">{item.role}</span>}
+          {item.role && <span class="mx-2 text-neutral-300 dark:text-neutral-700">·</span>}
+          <time>{item.period}</time>
+        </p>
+        {item.description && (
+          <p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+            {item.description}
+          </p>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>

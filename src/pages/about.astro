@@ -1,0 +1,59 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, UI } from '../consts';
+import { getEntriesByLocale } from '../utils/content';
+
+const locale = 'zh';
+const site = SITE[locale];
+const t = (key: keyof typeof UI.zh) => UI.zh[key];
+
+const entries = await getEntriesByLocale('about', locale);
+const entry = entries[0];
+if (!entry) throw new Error('Missing about/zh.md');
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('about.title')}
+  description={entry.data.description}
+  path="/about/"
+>
+  <article class="container-narrow py-12 motion-safe:animate-fade-up">
+    <header class="mb-10">
+      <h1 class="text-3xl font-bold tracking-tight text-balance text-neutral-900 sm:text-4xl dark:text-neutral-50">
+        {t('about.title')}
+      </h1>
+      <p class="mt-3 text-base text-neutral-600 dark:text-neutral-400">
+        {entry.data.description}
+      </p>
+    </header>
+
+    <div class="prose-custom">
+      <Content />
+    </div>
+
+    <section class="mt-12 border-t border-neutral-200 pt-8 dark:border-neutral-800">
+      <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
+        {locale === 'zh' ? '联系方式' : 'Contact'}
+      </h2>
+      <ul class="mt-4 space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+        <li>
+          <span class="font-medium text-neutral-900 dark:text-neutral-100">Email:</span>
+          <a href={`mailto:${site.email}`} class="link-underline ml-2">{site.email}</a>
+        </li>
+        <li>
+          <span class="font-medium text-neutral-900 dark:text-neutral-100">GitHub:</span>
+          <a href={site.github} target="_blank" rel="noopener noreferrer" class="link-underline ml-2">
+            {site.github.replace('https://', '')}
+          </a>
+        </li>
+        <li>
+          <span class="font-medium text-neutral-900 dark:text-neutral-100">Phone:</span>
+          <span class="ml-2">{site.phone}</span>
+        </li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

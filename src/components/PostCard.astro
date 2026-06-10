@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  locale: 'zh' | 'en';
+}
+
+const { post, locale } = Astro.props;
+const { data } = post;
+const href = locale === 'zh' ? `/blog/${data.slug}/` : `/en/blog/${data.slug}/`;
+
+const formatter = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+---
+
+<article class="group flex flex-col gap-2">
+  <time class="text-xs text-neutral-500 dark:text-neutral-500" datetime={data.pubDate.toISOString()}>
+    {formatter.format(data.pubDate)}
+  </time>
+  <h3 class="text-base font-semibold text-balance text-neutral-900 transition-colors group-hover:text-accent-600 dark:text-neutral-50 dark:group-hover:text-accent-400">
+    <a href={href} data-astro-prefetch>
+      {data.title}
+    </a>
+  </h3>
+  <p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+    {data.description}
+  </p>
+  {data.tags.length > 0 && (
+    <ul class="flex flex-wrap gap-1.5 pt-1">
+      {data.tags.slice(0, 4).map((tag) => (
+        <li class="badge">{tag}</li>
+      ))}
+    </ul>
+  )}
+</article>

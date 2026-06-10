@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE, UI } from '../consts';
+import { getFeaturedProjects, getRecentPosts } from '../utils/content';
+
+const locale = 'zh';
+const site = SITE[locale];
+const t = (key: keyof typeof UI.zh) => UI.zh[key];
+
+const [featured, posts] = await Promise.all([
+  getFeaturedProjects(locale, 3),
+  getRecentPosts(locale, 3),
+]);
+---
+
+<BaseLayout locale={locale} title={undefined} description={UI.zh['site.summary']}>
+  <section class="container-narrow pt-16 pb-12 motion-safe:animate-fade-in">
+    <p class="text-sm font-medium text-accent-600 dark:text-accent-400">
+      {t('home.greeting')}
+    </p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight text-balance text-neutral-900 sm:text-5xl dark:text-neutral-50">
+      {site.author}
+    </h1>
+    <p class="mt-3 text-lg text-neutral-600 dark:text-neutral-400">
+      {t('site.tagline')}
+    </p>
+    <p class="mt-6 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+      {t('site.summary')}
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/projects/"
+        class="inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent-600 px-4 text-sm font-medium text-white transition-colors hover:bg-accent-700"
+      >
+        {t('home.cta.projects')}
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+          <path d="M5 12h14M12 5l7 7-7 7"></path>
+        </svg>
+      </a>
+      <a
+        href="/blog/"
+        class="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:text-neutral-50"
+      >
+        {t('home.cta.blog')}
+      </a>
+      <a
+        href="/resume.pdf"
+        download
+        class="inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+        </svg>
+        {t('nav.resume.download')}
+      </a>
+    </div>
+  </section>
+
+  <section class="container-wide py-12">
+    <div class="mb-6 flex items-end justify-between">
+      <h2 class="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+        {t('home.featured')}
+      </h2>
+      <a href="/projects/" class="text-sm font-medium text-accent-600 hover:text-accent-700 dark:text-accent-400">
+        {t('home.viewAll')} →
+      </a>
+    </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {featured.map((project) => (
+        <ProjectCard project={project} locale={locale} />
+      ))}
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="container-wide py-12">
+      <div class="mb-6 flex items-end justify-between">
+        <h2 class="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+          {t('home.recent')}
+        </h2>
+        <a href="/blog/" class="text-sm font-medium text-accent-600 hover:text-accent-700 dark:text-accent-400">
+          {t('home.viewAll')} →
+        </a>
+      </div>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {posts.map((post) => (
+          <PostCard post={post} locale={locale} />
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
